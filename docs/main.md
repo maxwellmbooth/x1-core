@@ -36,3 +36,5 @@
 - [Changelog 32](changelog/changelog_32.md) — Whole-repo 4-space re-indent and per-stage ready_us/ready_ds ports for the new stall system
 - [Changelog 33](changelog/changelog_33.md) — Switched pipeline over to ready/valid stalls, moved forwarding into core.sv, added byte-enable stores
 - [Changelog 34](changelog/changelog_34.md) — RV32I correctness fixes across decode, loads, jumps, stalls and memory; DMEM connected in top; build fixes
+- [Changelog 35](changelog/changelog_35.md) — Removed remaining RISCOF files and generated test artefacts
+- [Changelog 36](changelog/changelog_36.md) — RTL directory restructure, misaligned access detection, flush/stall fixes, simplified result path
