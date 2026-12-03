@@ -24,7 +24,7 @@ module rom
         $readmemh(HEX_FILE, mem);
     end
     
-    always_ff @(posedge clk_i) begin
+    always_ff @(posedge clk_i or posedge rst_i) begin
         if (rst_i) begin
             mem_rsp_valid_o <= 1'b0;
         end else if (!rsp_stalled) begin

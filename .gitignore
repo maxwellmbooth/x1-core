@@ -35,6 +35,5 @@ sim/verilator/obj_dir
 # Misc
 .DS_Store
 other
-compush.bat
-compush.sh
 .archive
+tmp

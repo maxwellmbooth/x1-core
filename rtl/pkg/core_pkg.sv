@@ -23,11 +23,17 @@ package core_pkg;
     } rd_sel_t;
 
     // STRUCTS
+    // ID info
+    typedef struct packed {
+        logic rs1_re;
+        logic rs2_re;
+    } info_id_t;
+
     // MEM info
     typedef struct packed {
-        logic valid;
-        logic [4:0] rd_addr_fwd;
-        logic [XLEN-1:0] rd_data_fwd;
+        logic fwd_valid;
+        logic [4:0] fwd_rd_addr;
+        logic [XLEN-1:0] fwd_rd_data;
     } info_mem_t;
     
     // IF control
@@ -98,8 +104,7 @@ package core_pkg;
         ctrl_signals_t ctrl_signals;
         logic [XLEN-1:0] rs2_data;
         logic [4:0] rd_addr;
-        logic [XLEN-1:0] imm;
-        logic [XLEN-1:0] alu_q;
+        logic [XLEN-1:0] result;
     } ex_mem_t;
     
     // MEM to WB stage
@@ -109,9 +114,7 @@ package core_pkg;
         logic [XLEN-1:0] pc;
         ctrl_signals_t ctrl_signals;
         logic [4:0] rd_addr;
-        logic [XLEN-1:0] imm;
-        logic [XLEN-1:0] alu_q;
-        logic [XLEN-1:0] mem_rdata;
+        logic [XLEN-1:0] rd_data;
     } mem_wb_t;
 
 endpackage

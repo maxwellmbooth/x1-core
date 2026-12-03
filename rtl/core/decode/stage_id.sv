@@ -10,6 +10,7 @@ module stage_id
     
     output logic [4:0] rs1_addr_o, rs2_addr_o,
     output logic ready_us_o,
+    output info_id_t info_id_o,
     output id_ex_t id_ex_o
 );
 
@@ -36,7 +37,8 @@ module stage_id
     
     ctrl_signals_t ctrl_signals;
     instr_type_t instr_type;
-    logic eraise, illegal; //NOT FULLY IMPLEMENTED
+    logic rs1_re, rs2_re;
+    logic eraise, illegal; //NOT FULLY IMPLEMENTED TODO
     
     control_unit control_unit_inst (
         .opcode_i(if_id_i.instr[6:0]),
@@ -44,18 +46,22 @@ module stage_id
         .funct7_i(if_id_i.instr[31:25]),
         .ctrl_signals_o(ctrl_signals),
         .instr_type_o(instr_type),
+        .rs1_re_o(rs1_re),
+        .rs2_re_o(rs2_re),
         .eraise_o(eraise),
         .illegal_o(illegal)
     );
+
+    assign info_id_o.rs1_re = rs1_re && if_id_i.valid;
+    assign info_id_o.rs2_re = rs2_re && if_id_i.valid;
     
     always_comb begin
         id_ex_d = id_ex_q;
         ready_us_o = 1'b1;
-        
-        if (ready_ds_i) begin
-            if (ctrl_id_i.flush_id_ex) begin
+        if (ctrl_id_i.flush_id_ex) begin
                 id_ex_d = '0;
-            end else if (ctrl_id_i.load_use_hazard && ready_ds_i) begin
+        end else if (ready_ds_i) begin
+            if (ctrl_id_i.load_use_hazard) begin
                 id_ex_d.valid = 1'b0;
                 ready_us_o = 1'b0;
             end else begin

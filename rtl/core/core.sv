@@ -61,6 +61,7 @@ module core
     // ID stage instance
     id_ex_t id_ex;
     ctrl_id_t ctrl_id;
+    info_id_t info_id;
     logic ex_ready_us;
 
     logic [XLEN-1:0] rs1_data_fwd, rs2_data_fwd;
@@ -78,6 +79,7 @@ module core
         .rs1_addr_o(rs1_addr),
         .rs2_addr_o(rs2_addr),
         .ready_us_o(id_ready_us),
+        .info_id_o(info_id),
         .id_ex_o(id_ex)
     );
 
@@ -124,8 +126,8 @@ module core
     
     // WB stage instance
     stage_wb stage_wb_inst (
-        .clk(clk_i),
-        .rst(rst_i),
+        .clk_i(clk_i),
+        .rst_i(rst_i),
         .mem_wb_i(mem_wb),
         .rd_addr_o(rd_addr),
         .rd_data_o(rd_data),
@@ -136,27 +138,28 @@ module core
     // Load-use hazard
     always_comb begin
         ctrl_id.load_use_hazard = 1'b0;
-        if (id_ex.valid && id_ex.ctrl_signals.mem_re && ((rs1_addr == id_ex.rd_addr) || (rs2_addr == id_ex.rd_addr)) && (id_ex.rd_addr != 5'd0)) begin
+        if (id_ex.valid && id_ex.ctrl_signals.mem_re && (((rs1_addr == id_ex.rd_addr) && info_id.rs1_re) || ((rs2_addr == id_ex.rd_addr) && info_id.rs2_re)) && (id_ex.rd_addr != 5'd0)) begin
             ctrl_id.load_use_hazard = 1'b1;
         end
     end
 
+    // add load-use assertion TODO
+
     // Data forwarding
-    wire mem_fwd_valid = info_mem.valid && (info_mem.rd_addr_fwd != 5'd0);
     wire wb_fwd_valid = rd_we && (rd_addr != 5'd0);
 
     always_comb begin
         // Data forwarding from MEM/WB for rs1/rs2
-        if (info_mem.rd_addr_fwd == id_ex.rs1_addr && mem_fwd_valid) begin
-            rs1_data_fwd = info_mem.rd_data_fwd;
+        if (info_mem.fwd_rd_addr == id_ex.rs1_addr && info_mem.fwd_valid) begin
+            rs1_data_fwd = info_mem.fwd_rd_data;
         end else if (rd_addr == id_ex.rs1_addr && wb_fwd_valid) begin
             rs1_data_fwd = rd_data;
         end else begin 
             rs1_data_fwd = id_ex.rs1_data;
         end
         
-        if (info_mem.rd_addr_fwd == id_ex.rs2_addr && mem_fwd_valid) begin
-            rs2_data_fwd = info_mem.rd_data_fwd;
+        if (info_mem.fwd_rd_addr == id_ex.rs2_addr && info_mem.fwd_valid) begin
+            rs2_data_fwd = info_mem.fwd_rd_data;
         end else if (rd_addr == id_ex.rs2_addr && wb_fwd_valid) begin
             rs2_data_fwd = rd_data;
         end else begin
@@ -166,16 +169,10 @@ module core
 
     // Flush on PC redirect
     always_comb begin
-        ctrl_if.flush_if_id = 1'b0;
-        ctrl_id.flush_id_ex = 1'b0;
-        ctrl_ex.flush_ex_mem = 1'b0;
+        ctrl_if.flush_if_id = pc_redirect.valid;
+        ctrl_id.flush_id_ex = pc_redirect.valid;
+        ctrl_ex.flush_ex_mem = pc_redirect.valid && mem_ready_us;
         ctrl_mem.flush_mem_wb = 1'b0;
-
-        if (pc_redirect.valid) begin
-            ctrl_if.flush_if_id = 1'b1;
-            ctrl_id.flush_id_ex = 1'b1;
-            ctrl_ex.flush_ex_mem = 1'b1;
-        end
     end
     
 endmodule

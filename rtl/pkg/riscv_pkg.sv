@@ -75,22 +75,5 @@ package riscv_pkg;
         LOAD_HALFU,
         LOAD_WORD
     } load_op_t;
-
-    // FUNCTIONS
-    // Determine which bits to load based on load instruction and offset
-    function automatic logic [XLEN-1:0] load_format (
-        input logic [XLEN-1:0] rdata,
-        input logic [1:0] offset,
-        input load_op_t op
-    );
-        logic [7:0] byte_lane_data = rdata[offset*8 +: 8];
-        logic [15:0] half_lane_data = offset[1] ? rdata[31:16] : rdata[15:0];
-        unique case (op)
-            LOAD_BYTE: return {{24{byte_lane_data[7]}},  byte_lane_data};
-            LOAD_BYTEU: return {24'd0,byte_lane_data};
-            LOAD_HALF: return {{16{half_lane_data[15]}}, half_lane_data};
-            LOAD_HALFU: return {16'd0, half_lane_data};
-            default: return rdata;
-        endcase
-    endfunction
+    
 endpackage

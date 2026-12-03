@@ -1,5 +1,5 @@
 module stage_if 
-    import riscv_pkg::*, mem_pkg::*, core_pkg::*;
+    import riscv_pkg::*, core_pkg::*, mem_pkg::*;
 (
     input logic clk_i, rst_i,
     input ctrl_if_t ctrl_if_i,
@@ -122,17 +122,15 @@ module stage_if
 
     always_comb begin
         if_id_d = if_id_q;
-        if (ready_ds_i) begin
-            if (ctrl_if_i.flush_if_id) begin
-                if_id_d = '0;
+        if (ctrl_if_i.flush_if_id) begin
+            if_id_d = '0;
+        end else if (ready_ds_i) begin
+            if (imem_rsp_valid_i && imem_rsp_epoch_match) begin
+                if_id_d.valid = 1'b1;
+                if_id_d.pc = pc_issued_q;
+                if_id_d.instr = imem_rsp_i.rdata;
             end else begin
-                if (imem_rsp_valid_i && imem_rsp_epoch_match) begin
-                    if_id_d.valid = 1'b1;
-                    if_id_d.pc = pc_issued_q;
-                    if_id_d.instr = imem_rsp_i.rdata;
-                end else begin
-                    if_id_d.valid = 1'b0; // bubble if memory not ready
-                end
+                if_id_d.valid = 1'b0; // bubble if memory not ready
             end
         end
     end

@@ -7,7 +7,10 @@ module control_unit
     
     output ctrl_signals_t ctrl_signals_o,
     output instr_type_t instr_type_o,
-    output logic eraise_o, illegal_o
+    output logic rs1_re_o,
+    output logic rs2_re_o,
+    output logic eraise_o, 
+    output logic illegal_o
 );
 
     function automatic alu_op_t decode_alu_op (
@@ -15,7 +18,7 @@ module control_unit
         input logic [6:0] funct7,
         input logic is_imm
     );
-        unique case(funct3)
+        unique case (funct3)
             3'b000: return ((funct7[5] && !is_imm)? ALU_SUB : ALU_ADD);
             3'b001: return ALU_SLL;
             3'b010: return ALU_SLT;
@@ -81,7 +84,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b1
                 };
+
                 instr_type_o = INSTR_I_TYPE;
+                
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -100,7 +107,11 @@ module control_unit
                     mem_we: 1'b1,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_S_TYPE;
+
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b1;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -119,7 +130,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_I_TYPE;
+
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -138,7 +153,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_R_TYPE;
+
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b1;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -157,7 +176,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_U_TYPE;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -176,7 +199,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_U_TYPE;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -195,7 +222,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_B_TYPE;
+
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b1;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -214,7 +245,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_I_TYPE;
+
+                rs1_re_o = 1'b1;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -233,7 +268,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_J_TYPE;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -252,7 +291,11 @@ module control_unit
                     mem_we: 1'b0,
                     mem_re: 1'b0
                 };
+
                 instr_type_o = INSTR_I_TYPE;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
 
                 eraise_o = 1'b0;
                 illegal_o = 1'b0;
@@ -261,6 +304,9 @@ module control_unit
             OP_SYSTEM: begin
                 ctrl_signals_o = '0;
                 instr_type_o = INSTR_OTHER;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b1;
                 illegal_o = 1'b0;
@@ -269,6 +315,9 @@ module control_unit
             default: begin
                 ctrl_signals_o = '0;
                 instr_type_o = INSTR_OTHER;
+
+                rs1_re_o = 1'b0;
+                rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
                 illegal_o = 1'b1;
