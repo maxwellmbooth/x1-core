@@ -22,11 +22,10 @@ module stage_mem
     
     // Data selection and forwarding
     logic load_misaligned, store_misaligned;
-    logic [31:0] wdata;
+    logic [XLEN-1:0] wdata;
     logic [3:0] be;
 
     always_comb begin
-
         // Detect memory operation misalignments
         case (ex_mem_i.ctrl_signals.load_op)
             LOAD_HALF, LOAD_HALFU: load_misaligned = ex_mem_i.result[0];
@@ -66,8 +65,7 @@ module stage_mem
 
     always_comb begin // can be combinational as it is not streaming and pipeline stage is registered
         dmem_req_valid_o = ex_mem_i.valid && is_mem_op && !dmem_req_inflight_q;
-        dmem_req.epoch = 4'd0; // No IDs required for DMEM
-        dmem_req.id = 4'd0;
+        dmem_req.epoch = '0; // Epoch unused for DMEM
         dmem_req.we = dmem_we;
         dmem_req.be = be;
         dmem_req.addr = ex_mem_i.result;

@@ -12,6 +12,13 @@ fpga/intel/quartus/.qsys_edit/
 *.o
 
 # Questa
+wlft*
+*.wlf
+*transcript
+*.bak*
+sim/questa/*.svo
+sim/questa/*.sft
+sim/questa/*.mif
 sim/questa/rtl_work/
 
 # VS Code
@@ -24,7 +31,7 @@ docs/.obsidian
 # Sigasi
 .settings
 
-# Claude (All code is handwritten, Claude used to generate changelogs)
+# Claude (All code is handwritten, Claude used to generate changelogs based on my internal todo list)
 .claude
 CLAUDE.md
 

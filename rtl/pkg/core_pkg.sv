@@ -9,7 +9,7 @@ package core_pkg;
     } alu_a_sel_t;
     
     // ALU B mux options
-    typedef enum logic [1:0] {
+    typedef enum logic {
         ALU_B_SEL_RS2,
         ALU_B_SEL_IMM
     } alu_b_sel_t;

@@ -35,12 +35,12 @@ module control_unit
         input logic [2:0] funct3
     );
         unique case(funct3)
-            3'b000: return BEQ;
-            3'b001: return BNE;
-            3'b100: return BLT;
-            3'b101: return BGE;
-            3'b110: return BLTU;
-            3'b111: return BGEU;
+            3'b000: return BRANCH_BEQ;
+            3'b001: return BRANCH_BNE;
+            3'b100: return BRANCH_BLT;
+            3'b101: return BRANCH_BGE;
+            3'b110: return BRANCH_BLTU;
+            3'b111: return BRANCH_BGEU;
             default: return BRANCH_INVALID;
         endcase
     endfunction
@@ -235,9 +235,9 @@ module control_unit
             OP_JALR: begin
                 ctrl_signals_o = '{
                     alu_a_sel: ALU_A_SEL_RS1,
-                    alu_b_sel: ALU_B_SEL_IMM,
-                    alu_op: ALU_ADD,
-                    branch_op: JALR,
+                    alu_b_sel: ALU_B_SEL_RS2,
+                    alu_op: ALU_INVALID,
+                    branch_op: BRANCH_JALR,
                     store_op: STORE_INVALID,
                     load_op: LOAD_INVALID,
                     rd_sel: RD_SEL_PC,
@@ -257,10 +257,10 @@ module control_unit
             
             OP_JAL: begin
                 ctrl_signals_o = '{
-                    alu_a_sel: ALU_A_SEL_PC,
-                    alu_b_sel: ALU_B_SEL_IMM,
-                    alu_op: ALU_ADD,
-                    branch_op: JAL,
+                    alu_a_sel: ALU_A_SEL_RS1,
+                    alu_b_sel: ALU_B_SEL_RS2,
+                    alu_op: ALU_INVALID,
+                    branch_op: BRANCH_JAL,
                     store_op: STORE_INVALID,
                     load_op: LOAD_INVALID,
                     rd_sel: RD_SEL_PC,

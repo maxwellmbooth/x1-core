@@ -35,6 +35,7 @@ module stage_id
     assign rs1_addr_o = if_id_i.instr[19:15];
     assign rs2_addr_o = if_id_i.instr[24:20];
     
+    // Control unit instance
     ctrl_signals_t ctrl_signals;
     instr_type_t instr_type;
     logic rs1_re, rs2_re;

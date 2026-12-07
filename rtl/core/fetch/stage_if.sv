@@ -15,55 +15,42 @@ module stage_if
     output if_id_t if_id_o
 );
 
-    // Global IMEM values
-    logic [3:0] fetch_epoch_q;
-    logic [3:0] fetch_id_d, fetch_id_q;
+    // IMEM values
+    logic [EPOCH_WIDTH-1:0] fetch_epoch_q;
 
     mem_req_t imem_req_d, imem_req_q;
 
     wire imem_req_accepted = imem_req_valid_o && imem_req_ready_i; // IMEM request accepted this cycle
     wire imem_rsp_accepted = imem_rsp_valid_i && imem_rsp_ready_o; // IMEM response accepted this cycle
 
-    // Program counter
-    logic [XLEN-1:0] pc_q;
+    // Program counter generator instance
     logic [XLEN-1:0] pc_issued_q;
     logic [XLEN-1:0] pc_next;
-    wire pc_we;
-
-    wire imem_req_epoch_match = imem_req_q.epoch == fetch_epoch_q;
-
-    assign pc_we = 1'b1;
+    wire advance = imem_req_accepted && (imem_req_q.epoch == fetch_epoch_q);
     
-    program_counter program_counter_inst (
+    pc_gen pc_gen_inst (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .pc_we_i(pc_we),
-        .pc_next_i(pc_next),
-        .pc_o(pc_q)
+        .advance_i(advance),
+        .pc_redirect_i(pc_redirect_i),
+        .pc_next_o(pc_next),
+        .pc_o()
     );
-
-    always_comb begin
-        pc_next = pc_q;
-        if (pc_redirect_i.valid) begin
-            pc_next = pc_redirect_i.target;
-        end else if (imem_req_accepted && imem_req_epoch_match) begin // only increment PC if the last request was accepted
-            pc_next = pc_q + 'd4;
-        end
-    end
-    
-    always_ff @(posedge clk_i or posedge rst_i) begin
-        if (rst_i) begin
-            fetch_epoch_q <= '0;
-        end else if (pc_redirect_i.valid) begin
-            fetch_epoch_q <= fetch_epoch_q + 'd1;
-        end
-    end
 
     always_ff @(posedge clk_i or posedge rst_i) begin
         if (rst_i) begin
             pc_issued_q <= '0;
         end else if (imem_req_accepted) begin
             pc_issued_q <= imem_req_q.addr;
+        end
+    end
+
+    // Increment epoch on redirect
+    always_ff @(posedge clk_i or posedge rst_i) begin
+        if (rst_i) begin
+            fetch_epoch_q <= '0;
+        end else if (pc_redirect_i.valid) begin
+            fetch_epoch_q <= fetch_epoch_q + 'd1;
         end
     end
 
@@ -77,19 +64,15 @@ module stage_if
     always_comb begin
         imem_req_valid_d = imem_req_accepted? 1'b0 : imem_req_valid_q; // Will make invalid if already accepted or hold otherwise
         imem_req_d = imem_req_q;
-        fetch_id_d = fetch_id_q;
 
         if (imem_req_issue) begin // Only issue new request if previous request accepted, no request inflight and stage is not stalled/flushed
             imem_req_valid_d = 1'b1;
 
             imem_req_d.epoch = fetch_epoch_q;
-            imem_req_d.id = fetch_id_q;
             imem_req_d.we = 1'b0;
             imem_req_d.be = 4'b1111;
             imem_req_d.addr = pc_next;
             imem_req_d.wdata = 32'd0;
-
-            fetch_id_d = fetch_id_q + 'd1;
         end
     end
 
@@ -106,12 +89,10 @@ module stage_if
         if (rst_i) begin
             imem_req_valid_q <= '0;
             imem_req_q <= '0;
-            fetch_id_q <= '0;
             imem_req_inflight_q <= 1'b0;
         end else begin
             imem_req_valid_q <= imem_req_valid_d;
             imem_req_q <= imem_req_d;
-            fetch_id_q <= fetch_id_d;
             imem_req_inflight_q <= imem_req_inflight_d;
         end
     end

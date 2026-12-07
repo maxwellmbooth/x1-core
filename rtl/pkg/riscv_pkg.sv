@@ -48,14 +48,14 @@ package riscv_pkg;
     // Branch operations
     typedef enum logic[3:0] {
         BRANCH_INVALID,
-        BEQ,
-        BNE,
-        BLT,
-        BGE,
-        BLTU,
-        BGEU,
-        JAL,
-        JALR
+        BRANCH_BEQ,
+        BRANCH_BNE,
+        BRANCH_BLT,
+        BRANCH_BGE,
+        BRANCH_BLTU,
+        BRANCH_BGEU,
+        BRANCH_JAL,
+        BRANCH_JALR
     } branch_op_t;
     
     // Store operations
