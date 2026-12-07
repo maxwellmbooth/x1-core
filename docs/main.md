@@ -38,3 +38,6 @@
 - [Changelog 34](changelog/changelog_34.md) — RV32I correctness fixes across decode, loads, jumps, stalls and memory; DMEM connected in top; build fixes
 - [Changelog 35](changelog/changelog_35.md) — Removed remaining RISCOF files and generated test artefacts
 - [Changelog 36](changelog/changelog_36.md) — RTL directory restructure, misaligned access detection, flush/stall fixes, simplified result path
+- [Changelog 37](changelog/changelog_37.md) — Dedicated branch unit and PC generator, simplified memory interface, Verilator build fix, simulator file cleanup
+- [Changelog 38](changelog/changelog_38.md) — Removed leftover RISCOF signature output
+- [Changelog 39](changelog/changelog_39.md) — Fetch PC tracking fix, multiple outstanding fetches, RAM base address and range checks, illegal encoding detection
