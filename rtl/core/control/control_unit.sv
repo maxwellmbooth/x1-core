@@ -91,7 +91,7 @@ module control_unit
                 rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
-                illegal_o = 1'b0;
+                illegal_o = (decode_load_op(funct3_i) == LOAD_INVALID);
             end
             
             OP_STORE: begin
@@ -114,7 +114,7 @@ module control_unit
                 rs2_re_o = 1'b1;
                 
                 eraise_o = 1'b0;
-                illegal_o = 1'b0;
+                illegal_o = (decode_store_op(funct3_i) == STORE_INVALID);
             end
             
             OP_ALU_IMM: begin
@@ -137,7 +137,7 @@ module control_unit
                 rs2_re_o = 1'b0;
                 
                 eraise_o = 1'b0;
-                illegal_o = 1'b0;
+                illegal_o = (funct3_i == 3'b001 && funct7_i != 7'h00) || (funct3_i == 3'b101 && funct7_i != 7'h00 && funct7_i != 7'h20);
             end
             
             OP_ALU: begin
@@ -160,7 +160,7 @@ module control_unit
                 rs2_re_o = 1'b1;
                 
                 eraise_o = 1'b0;
-                illegal_o = 1'b0;
+                illegal_o = !(funct7_i == 7'h00 || (funct7_i == 7'h20 && (funct3_i == 3'b000 || funct3_i == 3'b101)));
             end
             
             OP_AUIPC: begin
@@ -324,7 +324,12 @@ module control_unit
             end
             
         endcase
-        
+
+        if (illegal_o) begin
+            ctrl_signals_o = '0;
+            rs1_re_o = 1'b0;
+            rs2_re_o = 1'b0;
+        end
     end
 
 endmodule

@@ -4,7 +4,7 @@ parameter int ROM_DEPTH = 1 << ROM_ADDR_WIDTH;
 
 
 module rom 
-    import mem_pkg::*;
+    import riscv_pkg::*, mem_pkg::*;
 #(parameter string HEX_FILE = "../prog.hex") (
     input logic clk_i, rst_i,
     input logic mem_req_valid_i,
@@ -31,8 +31,9 @@ module rom
             mem_rsp_valid_o <= mem_req_valid_i;
 
             mem_rsp_o.epoch <= mem_req_i.epoch;
-            mem_rsp_o.addr_invalid <= 1'b0;
-            mem_rsp_o.rdata <= mem[mem_req_i.addr[17:2]];
+            mem_rsp_o.addr_invalid <= mem_rsp_o.addr_invalid <= |mem_req_i.addr[XLEN-1:ROM_ADDR_WIDTH+2];
+            mem_rsp_o.addr <= mem_req_i.addr;
+            mem_rsp_o.rdata <= mem[mem_req_i.addr[ROM_ADDR_WIDTH+1:2]];
         end
     end
 

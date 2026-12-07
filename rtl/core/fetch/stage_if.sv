@@ -17,14 +17,10 @@ module stage_if
 
     // IMEM values
     logic [EPOCH_WIDTH-1:0] fetch_epoch_q;
-
     mem_req_t imem_req_d, imem_req_q;
-
     wire imem_req_accepted = imem_req_valid_o && imem_req_ready_i; // IMEM request accepted this cycle
-    wire imem_rsp_accepted = imem_rsp_valid_i && imem_rsp_ready_o; // IMEM response accepted this cycle
 
     // Program counter generator instance
-    logic [XLEN-1:0] pc_issued_q;
     logic [XLEN-1:0] pc_next;
     wire advance = imem_req_accepted && (imem_req_q.epoch == fetch_epoch_q);
     
@@ -37,14 +33,6 @@ module stage_if
         .pc_o()
     );
 
-    always_ff @(posedge clk_i or posedge rst_i) begin
-        if (rst_i) begin
-            pc_issued_q <= '0;
-        end else if (imem_req_accepted) begin
-            pc_issued_q <= imem_req_q.addr;
-        end
-    end
-
     // Increment epoch on redirect
     always_ff @(posedge clk_i or posedge rst_i) begin
         if (rst_i) begin
@@ -56,10 +44,7 @@ module stage_if
 
     // IMEM request
     logic imem_req_valid_d, imem_req_valid_q;
-    logic imem_req_inflight_d, imem_req_inflight_q;
-    
-    wire imem_req_has_space = !imem_req_inflight_q || imem_rsp_accepted;
-    wire imem_req_issue = (!imem_req_valid_q || imem_req_accepted) && imem_req_has_space && (!ctrl_if_i.flush_if_id && ready_ds_i);
+    wire imem_req_issue = (!imem_req_valid_q || imem_req_accepted) && (!ctrl_if_i.flush_if_id && ready_ds_i);
 
     always_comb begin
         imem_req_valid_d = imem_req_accepted? 1'b0 : imem_req_valid_q; // Will make invalid if already accepted or hold otherwise
@@ -76,24 +61,13 @@ module stage_if
         end
     end
 
-    always_comb begin
-        imem_req_inflight_d = imem_req_inflight_q;
-        if (imem_req_accepted && !imem_rsp_accepted) begin
-            imem_req_inflight_d = 1'b1;
-        end else if (!imem_req_accepted && imem_rsp_accepted) begin
-            imem_req_inflight_d = 1'b0;
-        end
-    end
-
     always_ff @(posedge clk_i or posedge rst_i) begin
         if (rst_i) begin
             imem_req_valid_q <= '0;
             imem_req_q <= '0;
-            imem_req_inflight_q <= 1'b0;
         end else begin
             imem_req_valid_q <= imem_req_valid_d;
             imem_req_q <= imem_req_d;
-            imem_req_inflight_q <= imem_req_inflight_d;
         end
     end
 
@@ -108,7 +82,7 @@ module stage_if
         end else if (ready_ds_i) begin
             if (imem_rsp_valid_i && imem_rsp_epoch_match) begin
                 if_id_d.valid = 1'b1;
-                if_id_d.pc = pc_issued_q;
+                if_id_d.pc = imem_rsp_i.addr;
                 if_id_d.instr = imem_rsp_i.rdata;
             end else begin
                 if_id_d.valid = 1'b0; // bubble if memory not ready

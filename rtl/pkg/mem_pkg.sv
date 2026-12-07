@@ -2,6 +2,7 @@ package mem_pkg;
     import riscv_pkg::*;
     
     // PARAMETERS
+    localparam logic [31:0] RAM_BASE = 32'h8000_0000;
     localparam int EPOCH_WIDTH = 1;
 
     // STRUCTS
@@ -18,6 +19,7 @@ package mem_pkg;
     typedef struct packed {
         logic [EPOCH_WIDTH-1:0] epoch;
         logic addr_invalid;
+        logic [XLEN-1:0] addr;
         logic [XLEN-1:0] rdata;
     } mem_rsp_t;
 
